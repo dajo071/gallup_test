@@ -1,15 +1,15 @@
-/** Spoločné typy dátového modelu. Dáta sú zámerne oddelené od logiky aj od UI. */
+/** Shared data-model types. The data is deliberately kept separate from both logic and UI. */
 
-export type DomainId = 'myslenie' | 'realizacia' | 'vplyv' | 'vztahy';
+export type DomainId = 'thinking' | 'execution' | 'influence' | 'relationships';
 
 export interface Domain {
   id: DomainId;
   name: string;
   short: string;
   description: string;
-  /** Hlavná farba domény (text, grafy). */
+  /** Main colour of the domain (text, charts). */
   color: string;
-  /** Jemné pozadie domény. */
+  /** Soft background tint of the domain. */
   tint: string;
 }
 
@@ -17,50 +17,50 @@ export interface Talent {
   id: string;
   name: string;
   domain: DomainId;
-  /** Krátka charakteristika (jedna veta). */
+  /** Short characterisation (one sentence). */
   tagline: string;
-  /** Slovesná fráza v 2. osobe – používa sa pri skladaní osobného profilu. */
+  /** Bare verb phrase completing "you …" – used when composing the personal profile. */
   essence: string;
-  /** Menná fráza – čím talent prispieva pri činnosti (používa sa v odporúčaniach). */
+  /** Noun phrase – what the talent contributes to an activity (used in recommendations). */
   contribution: string;
-  /** Podrobný opis. */
+  /** Detailed description. */
   description: string;
-  /** Typické prejavy v každodennom živote. */
+  /** Typical expressions in everyday life. */
   daily: string[];
-  /** Prejavy v pracovnom prostredí. */
+  /** Expressions in the workplace. */
   work: string[];
-  /** Činnosti, pri ktorých sa talent najlepšie uplatňuje. */
+  /** Activities where the talent applies best. */
   activities: string[];
-  /** Situácie, v ktorých je talent výhodou. */
+  /** Situations in which the talent is an advantage. */
   advantages: string[];
-  /** Riziká pri nadmernom využívaní. */
+  /** Risks of overusing the talent. */
   risks: string[];
-  /** Odporúčania na rozvoj. */
+  /** Development recommendations. */
   develop: string[];
-  /** Konkrétne príklady využitia. */
+  /** Concrete examples of how to use it. */
   examples: string[];
 }
 
-/** pair = nútená voľba z dvoch výrokov, situation = situačná otázka, energy = otázka o prirodzenej energii */
+/** pair = forced choice between two statements, situation = situational question, energy = natural-energy question */
 export type QuestionType = 'pair' | 'situation' | 'energy';
 
 export interface QuestionOption {
   id: string;
   text: string;
-  /** Talent, ktorému odpoveď pripíše body. Používateľovi sa nikdy nezobrazuje. */
+  /** Talent that receives points for this answer. Never shown to the user. */
   talent: string;
 }
 
 export interface Question {
   id: string;
   type: QuestionType;
-  /** core = súčasť testu, reserve = záložná položka banky (napr. pre paralelnú formu testu). */
+  /** core = part of the test, reserve = spare item in the bank (e.g. for a parallel test form). */
   form: 'core' | 'reserve';
   prompt: string;
   options: QuestionOption[];
 }
 
-export type ActivityCategoryId = 'analyticke' | 'kreativne' | 'organizacne' | 'komunikacne' | 'vztahove';
+export type ActivityCategoryId = 'analytical' | 'creative' | 'organizational' | 'communication' | 'relational';
 
 export interface ActivityCategory {
   id: ActivityCategoryId;
@@ -71,13 +71,13 @@ export interface Activity {
   id: string;
   name: string;
   category: ActivityCategoryId;
-  /** Talenty, ktoré sa pri činnosti uplatnia, s váhou 3 = kľúčový, 2 = silný, 1 = podporný. */
+  /** Talents that apply to the activity, weighted 3 = key, 2 = strong, 1 = supporting. */
   talents: Record<string, 1 | 2 | 3>;
-  /** Pracovné pozície alebo oblasti, kde sa činnosť vyskytuje. */
+  /** Job roles or fields where the activity occurs. */
   roles: string[];
-  /** Konkrétne prvé kroky. */
+  /** Concrete first steps. */
   start: string[];
 }
 
-/** Odpovede: id otázky → id zvolenej možnosti. */
+/** Answers: question id → id of the chosen option. */
 export type Answers = Record<string, string>;

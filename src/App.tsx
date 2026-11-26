@@ -15,7 +15,7 @@ export default function App() {
 
   const answered = useMemo(() => TEST_QUESTIONS.filter((q) => answers[q.id]).length, [answers]);
   const complete = answered === TEST_QUESTIONS.length;
-  // Skóre sa počíta až po dokončení testu – počas vypĺňania sa nikde nezobrazuje.
+  // The score is computed only after the test is finished – it is never shown while filling it in.
   const result = useMemo(() => (complete ? scoreAnswers(answers) : null), [complete, answers]);
 
   const go = (v: View) => update({ view: v });
@@ -25,7 +25,7 @@ export default function App() {
   }, [view]);
 
   const restart = () => {
-    if (answered === 0 || window.confirm('Naozaj chceš začať odznova? Doterajšie odpovede aj výsledky sa vymažú.')) reset();
+    if (answered === 0 || window.confirm('Do you really want to start over? Your answers and results so far will be deleted.')) reset();
   };
 
   const start = () => {
@@ -39,7 +39,7 @@ export default function App() {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="no-print mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-5 sm:px-6">
-        <button type="button" onClick={() => go(complete ? 'results' : 'intro')} className="flex items-center gap-2.5" aria-label="Talent Discovery – domov">
+        <button type="button" onClick={() => go(complete ? 'results' : 'intro')} className="flex items-center gap-2.5" aria-label="Talent Discovery – home">
           <span className="grid size-8 grid-cols-2 gap-[3px] rounded-[10px] bg-ink p-[7px]" aria-hidden>
             <span className="rounded-full bg-[#6b6fe0]" />
             <span className="rounded-full bg-[#d98a2b]" />
@@ -50,7 +50,7 @@ export default function App() {
         </button>
         {view === 'quiz' && (
           <button type="button" onClick={() => go('intro')} className="text-sm font-semibold text-muted hover:text-ink">
-            Prerušiť
+            Pause
           </button>
         )}
       </header>
@@ -114,7 +114,7 @@ export default function App() {
       </main>
 
       <footer className="no-print border-t border-line px-4 py-6 text-center text-xs text-faint">
-        Talent Discovery · pôvodná, zatiaľ nevalidovaná metodika · údaje zostávajú v tvojom prehliadači
+        Talent Discovery · original, not yet validated methodology · your data stays in your browser
       </footer>
     </div>
   );

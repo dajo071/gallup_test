@@ -4,41 +4,42 @@ import { TALENTS } from '../data/talents';
 import type { Answers, DomainId, Question, QuestionType } from '../data/types';
 
 /**
- * HODNOTIACI ALGORITMUS
+ * SCORING ALGORITHM
  *
- * Deterministický, nezávislý od UI aj od poradia otázok.
+ * Deterministic, independent of the UI and of the order of the questions.
  *
- * KROK 1 – surové body (prehľadná evidencia)
- *   Každá možnosť patrí práve jednému talentu. Zvolená možnosť pripíše talentu
- *   body podľa typu otázky (WEIGHTS: voľba zo štyroch je silnejší signál než
- *   voľba z dvoch). Nezvolená možnosť NIČ neodoberá – výber jedného výroku
- *   neznamená, že druhý talent chýba. Podiel bodov z maxima (normalizácia podľa
- *   počtu zodpovedaných príležitostí) sa zobrazuje ako „zvolené v X z Y otázok“.
+ * STEP 1 – raw points (transparent bookkeeping)
+ *   Every option belongs to exactly one talent. The chosen option awards its talent
+ *   points according to the question type (WEIGHTS: a choice among four is a stronger
+ *   signal than a choice between two). An option that is not chosen takes NOTHING
+ *   away – choosing one statement does not mean the other talent is missing. The share
+ *   of points out of the maximum (normalization by the number of answered
+ *   opportunities) is shown as "chosen in X of Y questions".
  *
- * KROK 2 – sila talentu so zohľadnením súperov (určuje poradie)
- *   Samotný súčet bodov má pri nútenej voľbe známu slabinu: talent, ktorý
- *   v otázkach náhodou stál len proti slabým talentom, by predbehol talent,
- *   ktorý opakovane „prehral“ s tými najsilnejšími. Preto sa poradie počíta
- *   modelom párového porovnávania (Bradley–Terry / Plackett–Luce):
- *     - každý talent má silu γ > 0,
- *     - pravdepodobnosť, že v otázke zvíťazí talent i, je γ_i / Σ γ možností,
- *     - sily sa odhadnú iteračne (MM algoritmus, pevný počet krokov, štart γ = 1),
- *     - každý talent má navyše jedno „virtuálne“ porovnanie s priemerným
- *       talentom (pol výhry, pol prehry) – slabá regularizácia, ktorá bráni
- *       extrémom pri malom počte otázok. Nie je to bonus: je pre všetkých rovnaká.
- *   Výsledné skóre = γ / (γ + 1), teda pravdepodobnosť, že talent „vyhrá“ nad
- *   priemerným talentom (0–1; 0,5 = priemer).
+ * STEP 2 – talent strength taking opponents into account (determines the ranking)
+ *   A plain sum of points has a known weakness with forced choice: a talent that
+ *   happened to face only weak talents would overtake a talent that repeatedly "lost"
+ *   to the very strongest ones. The ranking is therefore computed with a paired-comparison
+ *   model (Bradley–Terry / Plackett–Luce):
+ *     - every talent has a strength γ > 0,
+ *     - the probability that talent i wins a question is γ_i / Σ γ of the options,
+ *     - strengths are estimated iteratively (MM algorithm, fixed number of steps, start γ = 1),
+ *     - every talent additionally gets one "virtual" comparison with the average
+ *       talent (half a win, half a loss) – a weak regularization that prevents
+ *       extremes when there are few questions. It is not a bonus: it is the same for everyone.
+ *   Resulting score = γ / (γ + 1), i.e. the probability that the talent "beats" the
+ *   average talent (0–1; 0.5 = average).
  *
- * KROK 3 – poradie
- *   skóre ↓; pri zhode (na 6 desatinných miest): surové body ↓, potom
- *   konzistentnosť (v koľkých typoch otázok sa talent presadil) ↓, napokon
- *   pevné poradie talentov v databáze (čisto technická poistka).
- *   Žiadna náhoda, žiadne umelé body.
+ * STEP 3 – ranking
+ *   score ↓; on a tie (to 6 decimal places): raw points ↓, then consistency (in how many
+ *   question types the talent came through) ↓, finally the fixed order of talents in the
+ *   database (a purely technical safeguard).
+ *   No randomness, no artificial points.
  */
 
 export const WEIGHTS: Record<QuestionType, number> = { pair: 1, situation: 2, energy: 2 };
 
-/** Minimálny podiel zodpovedaných otázok, pri ktorom má výsledok zmysel zobraziť. */
+/** Minimum share of answered questions at which showing a result makes sense. */
 export const MIN_COVERAGE = 0.8;
 
 export interface TalentScore {
@@ -46,19 +47,19 @@ export interface TalentScore {
   domain: DomainId;
   points: number;
   maxPoints: number;
-  /** Počet zodpovedaných otázok, v ktorých bol talent jednou z možností. */
+  /** Number of answered questions in which the talent was one of the options. */
   opportunities: number;
-  /** Koľkokrát bol talent zvolený. */
+  /** How many times the talent was chosen. */
   chosen: number;
-  /** Sila talentu 0–1 so zohľadnením súperov (určuje poradie). 0,5 = priemer. */
+  /** Talent strength 0–1 taking opponents into account (determines the ranking). 0.5 = average. */
   score: number;
-  /** Sila v percentách (zaokrúhlené, len na zobrazenie). */
+  /** Strength in percent (rounded, for display only). */
   percent: number;
-  /** Podiel získaných surových bodov z maxima (0–1). */
+  /** Share of raw points earned out of the maximum (0–1). */
   rawShare: number;
-  /** V koľkých z 3 typov otázok bol talent aspoň raz zvolený (konzistentnosť). */
+  /** In how many of the 3 question types the talent was chosen at least once (consistency). */
   formats: number;
-  /** Počet vyhratých párových porovnaní. */
+  /** Number of paired comparisons won. */
   pairWins: number;
   rank: number;
 }
@@ -67,44 +68,44 @@ export interface DomainScore {
   domain: DomainId;
   points: number;
   maxPoints: number;
-  /** Priemerná sila talentov domény 0–1. */
+  /** Average strength of the domain's talents, 0–1. */
   score: number;
   percent: number;
-  /** Podiel domény na všetkých získaných bodoch (súčet = 100). */
+  /** Share of the domain in all points earned (sums to 100). */
   share: number;
-  /** Počet talentov domény v TOP 5. */
+  /** Number of the domain's talents in the TOP 5. */
   topCount: number;
 }
 
 export const DIFF_STRONG = 0.9;
 export const DIFF_MILD = 0.82;
 
-export type Differentiation = 'vyrazny' | 'mierny' | 'vyrovnany';
+export type Differentiation = 'strong' | 'mild' | 'balanced';
 
 export interface ScoringResult {
   ranking: TalentScore[];
   top5: TalentScore[];
-  /** Talenty na 6.–10. mieste. */
+  /** Talents ranked 6th–10th. */
   next5: TalentScore[];
-  /** Talenty mimo TOP 5, ktoré majú rovnaké skóre ako piaty talent (rozhodlo doplnkové kritérium). */
+  /** Talents outside the TOP 5 with the same score as the fifth talent (a secondary criterion decided). */
   tiedWithFifth: TalentScore[];
   domains: DomainScore[];
   answered: number;
   total: number;
   complete: boolean;
-  /** Je zodpovedaných dosť otázok na zmysluplný výsledok? */
+  /** Have enough questions been answered for a meaningful result? */
   sufficient: boolean;
   differentiation: Differentiation;
 }
 
-/** Počet iterácií odhadu síl. Pevný, aby bol výpočet reprodukovateľný. */
+/** Number of iterations of the strength estimate. Fixed, so the computation is reproducible. */
 export const BT_ITERATIONS = 400;
-/** Váha virtuálneho porovnania s priemerným talentom (regularizácia). */
+/** Weight of the virtual comparison with the average talent (regularization). */
 export const BT_PRIOR = 1;
 
 /**
- * Odhad síl talentov (Bradley–Terry / Plackett–Luce, MM algoritmus).
- * `items` = zodpovedané otázky: množina talentov a víťaz.
+ * Estimation of talent strengths (Bradley–Terry / Plackett–Luce, MM algorithm).
+ * `items` = answered questions: the set of talents and the winner.
  */
 export function estimateStrengths(talentIds: string[], items: { set: string[]; winner: string }[]): Map<string, number> {
   const n = talentIds.length;
@@ -144,10 +145,10 @@ export function scoreAnswers(answers: Answers, questions: Question[] = TEST_QUES
 
   let answered = 0;
   const items: { set: string[]; winner: string }[] = [];
-  // Otázky spracúvame v abecednom poradí id – výsledok tak nezávisí od poradia v teste.
+  // Questions are processed in alphabetical order of id – so the result does not depend on the order in the test.
   for (const q of [...questions].sort((a, b) => a.id.localeCompare(b.id))) {
     const chosen = q.options.find((o) => o.id === answers[q.id]);
-    if (!chosen) continue; // nezodpovedaná alebo neplatná odpoveď sa nezapočítava
+    if (!chosen) continue; // an unanswered or invalid answer is not counted
     answered++;
     const w = WEIGHTS[q.type];
     for (const o of q.options) {
@@ -225,12 +226,12 @@ export function scoreAnswers(answers: Answers, questions: Question[] = TEST_QUES
     };
   });
 
-  // Ako výrazne TOP 5 vyčnieva. Hranice sú kalibrované simuláciou (`npm run qa`):
-  // pri čisto náhodných odpovediach má priemer TOP 5 medián 0,75 a 95. percentil 0,82;
-  // hodnotu 0,90 náhodné odpovede v simulácii nedosiahli ani raz.
+  // How strongly the TOP 5 stands out. Thresholds are calibrated by simulation (`npm run qa`):
+  // with purely random answers the TOP 5 mean has a median of 0.75 and a 95th percentile of 0.82;
+  // random answers never reached 0.90 in the simulation.
   const topMean = top5.reduce((s, r) => s + r.score, 0) / 5;
   const differentiation: Differentiation =
-    topMean >= DIFF_STRONG ? 'vyrazny' : topMean >= DIFF_MILD ? 'mierny' : 'vyrovnany';
+    topMean >= DIFF_STRONG ? 'strong' : topMean >= DIFF_MILD ? 'mild' : 'balanced';
 
   return {
     ranking,

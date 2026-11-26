@@ -59,7 +59,7 @@ button:disabled { cursor: not-allowed; }
   }
 }
 
-/* ---------- Tlač / export do PDF ---------- */
+/* ---------- Print / export to PDF ---------- */
 @media print {
   @page { margin: 14mm; }
   body { background: #fff; font-size: 11pt; }

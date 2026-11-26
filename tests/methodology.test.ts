@@ -7,15 +7,15 @@ import { checkQuestions } from '../src/lib/questionQuality';
 import { answerRandomly } from './personas';
 import { scoreAnswers } from '../src/lib/scoring';
 
-describe('databáza talentov', () => {
-  it('má 28 talentov, 7 v každej zo 4 domén, s jedinečnými id a názvami', () => {
+describe('talent database', () => {
+  it('has 28 talents, 7 in each of the 4 domains, with unique ids and names', () => {
     expect(TALENTS).toHaveLength(28);
     for (const d of DOMAINS) expect(TALENTS.filter((t) => t.domain === d.id)).toHaveLength(7);
     expect(new Set(TALENTS.map((t) => t.id)).size).toBe(28);
     expect(new Set(TALENTS.map((t) => t.name)).size).toBe(28);
   });
 
-  it('každý talent má kompletnú interpretáciu', () => {
+  it('every talent has a complete interpretation', () => {
     for (const t of TALENTS) {
       for (const text of [t.tagline, t.essence, t.contribution, t.description]) expect(text.length, t.id).toBeGreaterThan(15);
       expect(t.daily.length, t.id).toBeGreaterThanOrEqual(4);
@@ -26,21 +26,21 @@ describe('databáza talentov', () => {
   });
 });
 
-describe('banka otázok', () => {
+describe('question bank', () => {
   const report = checkQuestions(QUESTION_BANK, TEST_QUESTIONS);
 
-  it('má požadovaný rozsah', () => {
+  it('has the required size', () => {
     expect(QUESTION_BANK.length).toBeGreaterThanOrEqual(80);
     expect(TEST_QUESTIONS.length).toBeGreaterThanOrEqual(60);
     expect(TEST_QUESTIONS.length).toBeLessThanOrEqual(80);
     expect(TEST_QUESTIONS.every((q) => q.form === 'core')).toBe(true);
   });
 
-  it('obsahuje všetky tri typy otázok', () => {
+  it('contains all three question types', () => {
     for (const type of ['pair', 'situation', 'energy']) expect(TEST_QUESTIONS.some((q) => q.type === type)).toBe(true);
   });
 
-  it('nemá štrukturálne chyby a je dokonale vyvážená', () => {
+  it('has no structural errors and is perfectly balanced', () => {
     expect(report.errors).toEqual([]);
     const first = report.coverage[0];
     for (const c of report.coverage) {
@@ -48,25 +48,25 @@ describe('banka otázok', () => {
     }
   });
 
-  it('nemá redakčné upozornenia (podobné, očividné, nevyvážené položky, prekrývanie)', () => {
+  it('has no editorial warnings (similar, obvious, unbalanced items, overlap)', () => {
     expect(report.warnings).toEqual([]);
   });
 
-  it('kontrola kvality naozaj zachytí chybnú položku', () => {
+  it('the quality check really catches a faulty item', () => {
     const bad = [
       ...QUESTION_BANK,
-      { id: 'zle', type: 'pair' as const, form: 'reserve' as const, prompt: 'Skúška', options: [
-        { id: 'zle-a', text: 'Rád všetko analyzujem.', talent: 'analytik' },
-        { id: 'zle-b', text: 'Neexistujúci talent a veľmi, veľmi, veľmi dlhý text tejto jednej možnosti.', talent: 'nic' },
+      { id: 'bad', type: 'pair' as const, form: 'reserve' as const, prompt: 'Trial', options: [
+        { id: 'bad-a', text: 'I love to analyze everything.', talent: 'analyst' },
+        { id: 'bad-b', text: 'A non-existent talent and a very, very, very long text for this one single option, which just keeps going on and on and on.', talent: 'nothing' },
       ] },
     ];
     const r = checkQuestions(bad, TEST_QUESTIONS);
-    expect(r.errors.some((e) => e.includes('neznámy talent'))).toBe(true);
-    expect(r.warnings.some((w) => w.includes('Očividná položka'))).toBe(true);
-    expect(r.warnings.some((w) => w.includes('Nevyvážená dĺžka'))).toBe(true);
+    expect(r.errors.some((e) => e.includes('unknown talent'))).toBe(true);
+    expect(r.warnings.some((w) => w.includes('Obvious item'))).toBe(true);
+    expect(r.warnings.some((w) => w.includes('Unbalanced option length'))).toBe(true);
   });
 
-  it('nezvýhodňuje žiadny talent: pri náhodných odpovediach sa všetky dostávajú do TOP 5 podobne často', () => {
+  it('favours no talent: with random answers all talents reach the TOP 5 about equally often', () => {
     const N = 2000;
     const hits = new Map(TALENTS.map((t) => [t.id, 0]));
     for (let s = 1; s <= N; s++) for (const r of scoreAnswers(answerRandomly(s)).top5) hits.set(r.talentId, hits.get(r.talentId)! + 1);
@@ -78,8 +78,8 @@ describe('banka otázok', () => {
   }, 30_000);
 });
 
-describe('databáza činností', () => {
-  it('má 30 činností v 5 kategóriách, každá s talentmi, pozíciami a krokmi', () => {
+describe('activity database', () => {
+  it('has 30 activities in 5 categories, each with talents, roles and steps', () => {
     expect(ACTIVITIES).toHaveLength(30);
     const ids = new Set(TALENTS.map((t) => t.id));
     for (const a of ACTIVITIES) {
@@ -90,7 +90,7 @@ describe('databáza činností', () => {
     }
   });
 
-  it('každý talent sa uplatní aspoň v dvoch činnostiach', () => {
+  it('every talent applies in at least two activities', () => {
     for (const t of TALENTS) expect(ACTIVITIES.filter((a) => t.id in a.talents).length, t.id).toBeGreaterThanOrEqual(2);
   });
 });

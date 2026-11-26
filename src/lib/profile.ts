@@ -4,35 +4,39 @@ import type { DomainId } from '../data/types';
 import type { ScoringResult } from './scoring';
 
 /**
- * INTERPRETÁCIA VÝSLEDKOV
- * Osobný profil sa skladá výlučne z reálneho výsledku: z poradia TOP 5,
- * z rozloženia domén a z kombinácie dvoch najsilnejších talentov.
- * Rovnaký výsledok dá vždy rovnaký text.
+ * INTERPRETATION OF RESULTS
+ * The personal profile is composed exclusively from the real result: from the order of
+ * the TOP 5, from the distribution across domains and from the combination of the two
+ * strongest talents. The same result always produces the same text.
  */
 
 const DOMAIN_STYLE: Record<DomainId, string> = {
-  myslenie: 'Do situácií vstupuješ najprv hlavou – potrebuješ veciam rozumieť, vidieť súvislosti a mať premyslené, kam smeruješ.',
-  realizacia: 'Si človek činu – najlepšie sa cítiš, keď sa veci hýbu, majú poriadok a dotiahnu sa do konca.',
-  vplyv: 'Tvojou prirodzenou silou je pôsobiť na druhých – vieš sa ozvať, presadiť myšlienku a rozhýbať ľudí.',
-  vztahy: 'Svet vnímaš cez ľudí – záleží ti na dôvere, porozumení a na tom, aby sa veci robili spolu.',
+  thinking: 'You enter situations head first – you need to understand things, see the connections and have it thought through where you are heading.',
+  execution: 'You are a person of action – you feel best when things move, have order and get carried through to the end.',
+  influence: 'Your natural strength is acting on others – you can speak up, push an idea forward and get people moving.',
+  relationships: 'You see the world through people – trust, understanding and doing things together matter to you.',
 };
 
-/** Čo znamená spojenie dvoch domén (kľúč = abecedne zoradená dvojica). */
+/** What a combination of two domains means (key = alphabetically sorted pair). */
 const COMBO: Record<string, string> = {
-  'myslenie+myslenie': 'Oba tvoje najsilnejšie talenty sú myšlienkové: najväčšiu hodnotu prinášaš tam, kde treba veci dobre premyslieť skôr, než sa začne konať.',
-  'myslenie+realizacia': 'Spojenie premýšľania a realizácie znamená, že tvoje úvahy nezostávajú na papieri – vieš ich premeniť na konkrétnu prácu.',
-  'myslenie+vplyv': 'Spojenie premýšľania a vplyvu znamená, že vieš nielen prísť na dobrú myšlienku, ale aj získať pre ňu ostatných.',
-  'myslenie+vztahy': 'Spojenie premýšľania a vzťahov znamená, že k problémom pristupuješ s rozvahou a zároveň s citom pre ľudí, ktorých sa týkajú.',
-  'realizacia+realizacia': 'Oba tvoje najsilnejšie talenty sú realizačné: si ten, na koho sa dá spoľahnúť, keď sa má niečo naozaj urobiť.',
-  'realizacia+vplyv': 'Spojenie realizácie a vplyvu znamená, že vieš potiahnuť nielen prácu, ale aj ľudí okolo nej.',
-  'realizacia+vztahy': 'Spojenie realizácie a vzťahov znamená, že výsledky dosahuješ tak, že pritom ľudí nestrácaš, ale získavaš.',
-  'vplyv+vplyv': 'Oba tvoje najsilnejšie talenty sú vplyvové: tvojím živlom sú situácie, v ktorých treba prehovoriť, rozhodnúť alebo strhnúť ostatných.',
-  'vplyv+vztahy': 'Spojenie vplyvu a vzťahov znamená, že ľudí vieš viesť a zároveň im rozumieť – pôsobíš presvedčivo a pritom ľudsky.',
-  'vztahy+vztahy': 'Oba tvoje najsilnejšie talenty sú vzťahové: tvojou najväčšou hodnotou je to, čo dokážeš vytvoriť medzi ľuďmi.',
+  'thinking+thinking': 'Both of your strongest talents are about thinking: you bring the most value where things need to be thought through well before anyone acts.',
+  'execution+thinking': 'The combination of thinking and execution means your ideas do not stay on paper – you can turn them into concrete work.',
+  'influence+thinking': 'The combination of thinking and influence means you can not only arrive at a good idea but also win others over to it.',
+  'relationships+thinking': 'The combination of thinking and relationships means you approach problems with deliberation and, at the same time, with a feel for the people they affect.',
+  'execution+execution': 'Both of your strongest talents are about execution: you are the one who can be relied on when something really has to get done.',
+  'execution+influence': 'The combination of execution and influence means you can pull not only the work but also the people around it.',
+  'execution+relationships': 'The combination of execution and relationships means you achieve results in a way that wins people rather than losing them.',
+  'influence+influence': 'Both of your strongest talents are about influence: your element is situations in which someone has to speak up, decide or carry others along.',
+  'influence+relationships': 'The combination of influence and relationships means you can lead people and understand them at the same time – you come across as convincing and yet human.',
+  'relationships+relationships': 'Both of your strongest talents are about relationships: your greatest value is what you can create between people.',
 };
 
 const list = (items: string[]) =>
-  items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} a ${items[items.length - 1]}`;
+  items.length <= 1
+    ? items.join('')
+    : items.length === 2
+      ? `${items[0]} and ${items[1]}`
+      : `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
 
 export interface Profile {
   headline: string;
@@ -52,38 +56,38 @@ export function buildProfile(result: ScoringResult): Profile {
   let headline: string;
   let shape: string;
   if (lead.topCount >= 4) {
-    headline = `Vyhranený profil: ${leadName}`;
-    shape = `Tvoj profil je výrazne vyhranený – ${lead.topCount === 5 ? 'všetkých päť' : 'štyri z piatich'} najsilnejších talentov patrí do domény ${leadName}. ${DOMAIN_STYLE[lead.domain]}`;
+    headline = `Focused profile: ${leadName}`;
+    shape = `Your profile is strongly focused – ${lead.topCount === 5 ? 'all five' : 'four of your five'} strongest talents belong to the ${leadName} domain. ${DOMAIN_STYLE[lead.domain]}`;
   } else if (lead.topCount === 3) {
     const others = present.slice(1).map((d) => DOMAIN_BY_ID[d.domain].name);
-    headline = `Ťažisko: ${leadName}`;
-    shape = `Ťažisko tvojho profilu leží v doméne ${leadName} (tri z piatich talentov), ${others.length > 1 ? 'dopĺňajú ho domény' : 'dopĺňa ho doména'} ${list(others)}. ${DOMAIN_STYLE[lead.domain]}`;
+    headline = `Centre of gravity: ${leadName}`;
+    shape = `The centre of gravity of your profile lies in the ${leadName} domain (three of the five talents), complemented by the ${list(others)} ${others.length > 1 ? 'domains' : 'domain'}. ${DOMAIN_STYLE[lead.domain]}`;
   } else {
     const names = present.map((d) => DOMAIN_BY_ID[d.domain].name);
-    headline = present.length === 4 ? 'Všestranný profil' : 'Pestrý profil';
-    shape = `Tvoj profil je pestrý – päť najsilnejších talentov sa delí medzi ${present.length === 4 ? 'všetky štyri domény' : `domény ${list(names)}`}. Vieš sa preto pohybovať vo viacerých typoch situácií, najprirodzenejšie však v tej, ktorú určujú tvoje prvé dva talenty.`;
+    headline = present.length === 4 ? 'Versatile profile' : 'Varied profile';
+    shape = `Your profile is varied – your five strongest talents are spread across ${present.length === 4 ? 'all four domains' : `the ${list(names)} domains`}. You can therefore move in several types of situations, most naturally in the one set by your first two talents.`;
   }
 
-  const leadPair = `Na čele tvojho profilu stojí talent ${t1.name}: ${t1.essence}. Hneď za ním nasleduje ${t2.name} – ${t2.essence}. ${COMBO[[t1.domain, t2.domain].sort().join('+')]}`;
+  const leadPair = `At the head of your profile stands ${t1.name}: you ${t1.essence}. Right behind it comes ${t2.name} – you ${t2.essence}. ${COMBO[[t1.domain, t2.domain].sort().join('+')]}`;
 
-  const restText = `Profil dotvárajú talenty ${list(rest.map((t) => `${t.name} (${t.essence})`))}.`;
+  const restText = `Your profile is rounded out by ${list(rest.map((t) => `${t.name} (you ${t.essence})`))}.`;
 
   const paragraphs = [shape, leadPair, restText];
 
   if (missing.length > 0 && lead.topCount < 5) {
     const names = missing.map((d) => DOMAIN_BY_ID[d.domain].name);
     paragraphs.push(
-      `Medzi piatimi najsilnejšími talentmi sa ${names.length > 1 ? 'neobjavili domény' : 'neobjavila doména'} ${list(names)}. Neznamená to slabinu ani neschopnosť – iba to, že tieto činnosti ti pravdepodobne berú viac energie, než ti dávajú. Pri úlohách tohto typu sa oplatí oprieť o ľudí, ktorým sú prirodzené.`,
+      `${names.length > 1 ? 'The domains' : 'The domain'} ${list(names)} did not appear among your five strongest talents. That is no weakness or inability – only a sign that activities of this kind probably cost you more energy than they give. For tasks like these it pays to rely on people to whom they come naturally.`,
     );
   } else if (lead.topCount === 5) {
     paragraphs.push(
-      'Takto sústredený profil je veľká sila, no aj dôvod hľadať spolupracovníkov s talentmi z ostatných domén – dopĺňajú to, čo tebe prirodzene nejde.',
+      'A profile this concentrated is a great strength, but also a reason to look for collaborators with talents from the other domains – they supply what does not come naturally to you.',
     );
   }
 
-  if (result.differentiation === 'vyrovnany') {
+  if (result.differentiation === 'balanced') {
     paragraphs.push(
-      'Tvoje odpovede boli pomerne vyrovnané – rozdiely medzi talentmi sú malé a poradie preto ber s väčšou rezervou. Môže to znamenať všestrannosť, ale aj to, že si pri viacerých otázkach váhal.',
+      'Your answers were fairly even – the differences between talents are small, so treat the ranking with more reserve. It may mean versatility, but also that you hesitated on several questions.',
     );
   }
 

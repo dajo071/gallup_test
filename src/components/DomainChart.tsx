@@ -5,20 +5,20 @@ import { TALENT_BY_ID } from '../data/talents';
 import type { ScoringResult } from '../lib/scoring';
 import { Card, DomainIcon } from './ui';
 
-/** Grafické znázornenie štyroch domén: podiel na zvolených odpovediach + počet talentov v TOP 5. */
+/** Graphic of the four domains: share of the chosen answers + number of talents in the TOP 5. */
 export function DomainChart({ result }: { result: ScoringResult }) {
   const max = Math.max(...result.domains.map((d) => d.share), 1);
   return (
     <Card className="avoid-break p-5 sm:p-7">
-      <h3 className="font-display text-2xl font-medium tracking-tight">Tvoje štyri domény</h3>
+      <h3 className="font-display text-2xl font-medium tracking-tight">Your four domains</h3>
       <p className="mt-1.5 text-sm leading-relaxed text-muted">
-        Ako sa tvoje odpovede rozdelili medzi domény. Náhodné odpovede by dali každej doméne 25 %.
+        How your answers were distributed across the domains. Random answers would give each domain 25%.
       </p>
 
-      {/* Skladaný pruh – celok 100 % */}
-      <div className="mt-6 flex h-4 gap-0.5 overflow-hidden rounded-full" role="img" aria-label="Rozdelenie odpovedí medzi domény">
+      {/* Stacked bar – the whole is 100% */}
+      <div className="mt-6 flex h-4 gap-0.5 overflow-hidden rounded-full" role="img" aria-label="Distribution of answers across domains">
         {result.domains.map((d) => (
-          <div key={d.domain} style={{ width: `${d.share}%`, background: DOMAIN_BY_ID[d.domain].color }} title={`${DOMAIN_BY_ID[d.domain].name}: ${d.share} %`} />
+          <div key={d.domain} style={{ width: `${d.share}%`, background: DOMAIN_BY_ID[d.domain].color }} title={`${DOMAIN_BY_ID[d.domain].name}: ${d.share}%`} />
         ))}
       </div>
 
@@ -35,10 +35,10 @@ export function DomainChart({ result }: { result: ScoringResult }) {
                 <span className="text-sm text-muted">
                   {d.topCount > 0 && (
                     <span className="mr-2 font-semibold text-ink">
-                      {d.topCount} {d.topCount === 1 ? 'talent' : d.topCount < 5 ? 'talenty' : 'talentov'} v TOP 5
+                      {d.topCount} {d.topCount === 1 ? 'talent' : 'talents'} in the TOP 5
                     </span>
                   )}
-                  <span className="font-bold tabular-nums text-ink">{d.share} %</span>
+                  <span className="font-bold tabular-nums text-ink">{d.share}%</span>
                 </span>
               </div>
               <div className="mt-2 h-2.5 overflow-hidden rounded-full" style={{ background: meta.tint }}>
@@ -52,7 +52,7 @@ export function DomainChart({ result }: { result: ScoringResult }) {
   );
 }
 
-/** Rebríček všetkých talentov – relatívna sila. */
+/** Ranking of all talents – relative strength. */
 export function FullRanking({ result }: { result: ScoringResult }) {
   const [open, setOpen] = useState(false);
   return (
@@ -64,13 +64,13 @@ export function FullRanking({ result }: { result: ScoringResult }) {
         className="no-print flex w-full items-center justify-between gap-4 p-5 text-left sm:p-7"
       >
         <span>
-          <span className="block font-display text-2xl font-medium tracking-tight">Rebríček všetkých {result.ranking.length} talentov</span>
-          <span className="mt-1 block text-sm text-muted">Relatívna sila každého talentu podľa tvojich odpovedí.</span>
+          <span className="block font-display text-2xl font-medium tracking-tight">Ranking of all {result.ranking.length} talents</span>
+          <span className="mt-1 block text-sm text-muted">The relative strength of every talent based on your answers.</span>
         </span>
         <ChevronDown size={20} className={`shrink-0 transition-transform duration-300 ${open ? 'rotate-180' : ''}`} aria-hidden />
       </button>
       <div className="collapsible border-t border-line p-5 sm:p-7" style={{ display: open ? 'block' : 'none' }}>
-        <h3 className="print-only mb-4 font-display text-2xl font-medium">Rebríček všetkých talentov</h3>
+        <h3 className="print-only mb-4 font-display text-2xl font-medium">Ranking of all talents</h3>
         <ol className="grid gap-x-10 gap-y-2.5 md:grid-cols-2">
           {result.ranking.map((r) => {
             const t = TALENT_BY_ID[r.talentId];
@@ -82,7 +82,7 @@ export function FullRanking({ result }: { result: ScoringResult }) {
                 <span className="h-2 flex-1 overflow-hidden rounded-full bg-line">
                   <span className="block h-full rounded-full" style={{ width: `${r.percent}%`, background: d.color, opacity: r.rank <= 5 ? 1 : 0.55 }} />
                 </span>
-                <span className="w-10 text-right tabular-nums text-muted">{r.percent} %</span>
+                <span className="w-10 text-right tabular-nums text-muted">{r.percent}%</span>
               </li>
             );
           })}
@@ -95,9 +95,9 @@ export function FullRanking({ result }: { result: ScoringResult }) {
           ))}
         </div>
         <p className="mt-4 text-xs leading-relaxed text-faint">
-          Relatívna sila vyjadruje, ako často by talent „zvíťazil“ nad priemerným talentom, so zohľadnením toho, s akými
-          talentmi bol v otázkach porovnávaný (50 % = priemer). Talenty na konci rebríčka nie sú slabiny – len ti sú menej
-          prirodzené než tie na začiatku.
+          Relative strength expresses how often the talent would "beat" an average talent, taking into account which
+          talents it was compared with in the questions (50% = average). Talents at the end of the ranking are not
+          weaknesses – they simply come less naturally to you than those at the top.
         </p>
       </div>
     </Card>

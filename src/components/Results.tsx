@@ -16,22 +16,27 @@ interface Props {
   onRestart: () => void;
 }
 
-const list = (items: string[]) => (items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} a ${items[items.length - 1]}`);
+const list = (items: string[]) =>
+  items.length <= 1
+    ? items.join('')
+    : items.length === 2
+      ? `${items[0]} and ${items[1]}`
+      : `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
 
 export function Results({ result, name, completedAt, selectedActivities, onActivities, onRestart }: Props) {
   const profile = buildProfile(result);
-  const date = completedAt ? new Date(completedAt).toLocaleDateString('sk-SK', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
+  const date = completedAt ? new Date(completedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : null;
   const trimmed = name.trim();
 
   return (
     <div className="mx-auto max-w-4xl animate-rise">
       <header>
-        <Eyebrow>Tvoje výsledky{date ? ` · ${date}` : ''}</Eyebrow>
+        <Eyebrow>Your results{date ? ` · ${date}` : ''}</Eyebrow>
         <h1 className="mt-3 font-display text-4xl leading-tight font-medium tracking-tight sm:text-5xl">
-          {trimmed ? `${trimmed}, toto je tvojich päť najsilnejších talentov` : 'Tvojich päť najsilnejších talentov'}
+          {trimmed ? `${trimmed}, these are your five strongest talents` : 'Your five strongest talents'}
         </h1>
 
-        {/* Rýchly prehľad TOP 5 */}
+        {/* Quick overview of the TOP 5 */}
         <ol className="mt-7 grid gap-2.5 sm:grid-cols-5">
           {result.top5.map((r) => {
             const t = TALENT_BY_ID[r.talentId];
@@ -47,9 +52,9 @@ export function Results({ result, name, completedAt, selectedActivities, onActiv
         </ol>
       </header>
 
-      {/* Osobný profil */}
+      {/* Personal profile */}
       <Card className="avoid-break mt-8 p-6 sm:p-8">
-        <Eyebrow>Tvoj profil</Eyebrow>
+        <Eyebrow>Your profile</Eyebrow>
         <h2 className="mt-2 font-display text-[28px] font-medium tracking-tight">{profile.headline}</h2>
         <div className="mt-4 space-y-3.5">
           {profile.paragraphs.map((p) => (
@@ -71,19 +76,19 @@ export function Results({ result, name, completedAt, selectedActivities, onActiv
 
       {result.tiedWithFifth.length > 0 && (
         <p className="mt-4 text-sm leading-relaxed text-muted">
-          <strong className="font-semibold text-ink">Tesne za TOP 5:</strong>{' '}
+          <strong className="font-semibold text-ink">Just outside the TOP 5:</strong>{' '}
           {list(result.tiedWithFifth.map((r) => TALENT_BY_ID[r.talentId].name))} –{' '}
-          {result.tiedWithFifth.length > 1 ? 'majú' : 'má'} rovnakú silu ako tvoj piaty talent; o poradí rozhodlo doplnkové
-          kritérium (počet zvolení a konzistentnosť naprieč typmi otázok).
+          {result.tiedWithFifth.length > 1 ? 'have' : 'has'} the same strength as your fifth talent; the order was decided by a
+          secondary criterion (number of times chosen and consistency across question types).
         </p>
       )}
 
-      {/* Ďalšie silné talenty */}
+      {/* Other strong talents */}
       <Card className="avoid-break mt-8 p-5 sm:p-7">
-        <h3 className="font-display text-2xl font-medium tracking-tight">Hneď za prvou päticou</h3>
+        <h3 className="font-display text-2xl font-medium tracking-tight">Right behind the first five</h3>
         <p className="mt-1.5 text-sm leading-relaxed text-muted">
-          Talenty na 6. – 10. mieste. Hranica medzi piatym a šiestym miestom nie je ostrá – ak sa v niektorom z nich spoznávaš
-          viac, dôveruj aj vlastnej skúsenosti.
+          Talents ranked 6th–10th. The line between fifth and sixth place is not sharp – if you recognise yourself more in one
+          of them, trust your own experience too.
         </p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-2">
           {result.next5.map((r) => {
@@ -107,36 +112,36 @@ export function Results({ result, name, completedAt, selectedActivities, onActiv
         <FullRanking result={result} />
       </div>
 
-      {/* Výzva na pokračovanie */}
+      {/* Call to continue */}
       <Card className="no-print mt-10 overflow-hidden bg-ink! p-7 text-white sm:p-10">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-white/60">Ďalší krok</p>
-        <h2 className="mt-2 font-display text-3xl font-medium tracking-tight sm:text-4xl">Kde môžem svoje talenty využiť?</h2>
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-white/60">Next step</p>
+        <h2 className="mt-2 font-display text-3xl font-medium tracking-tight sm:text-4xl">Where can I use my talents?</h2>
         <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-white/75">
-          Vyber si činnosti, ktoré ťa lákajú, a zisti, ako sa stretávajú s tvojimi talentmi – vrátane konkrétnych oblastí a
-          prvých krokov.
+          Pick the activities that attract you and see how they meet your talents – including concrete fields and first
+          steps.
         </p>
         <button
           type="button"
           onClick={onActivities}
           className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-6 py-3 text-base font-bold text-ink transition-transform hover:-translate-y-0.5"
         >
-          {selectedActivities.length > 0 ? 'Upraviť výber činností' : 'Vybrať činnosti'} <ArrowRight size={18} aria-hidden />
+          {selectedActivities.length > 0 ? 'Edit selected activities' : 'Choose activities'} <ArrowRight size={18} aria-hidden />
         </button>
       </Card>
 
       <div className="no-print mt-6 flex flex-wrap items-center justify-between gap-3">
         <Button variant="ghost" onClick={onRestart}>
-          <RotateCcw size={17} aria-hidden /> Absolvovať test odznova
+          <RotateCcw size={17} aria-hidden /> Retake the test
         </Button>
         <Button variant="secondary" onClick={() => window.print()}>
-          <Printer size={18} aria-hidden /> Vytlačiť / uložiť PDF
+          <Printer size={18} aria-hidden /> Print / save as PDF
         </Button>
       </div>
 
-      {/* Do tlače pridáme aj odporúčania, ak si ich používateľ už vybral */}
+      {/* We add the recommendations to the printout if the user has already chosen them */}
       {selectedActivities.length > 0 && (
         <section className="print-only page-break">
-          <h2 className="mb-5 font-display text-3xl font-medium">Kde môžeš svoje talenty využiť</h2>
+          <h2 className="mb-5 font-display text-3xl font-medium">Where you can use your talents</h2>
           <RecommendationList result={result} selected={selectedActivities} />
         </section>
       )}

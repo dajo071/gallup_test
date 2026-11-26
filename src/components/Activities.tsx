@@ -10,18 +10,18 @@ interface Props {
   onContinue: () => void;
 }
 
-/** Krok 1: výber činností, ktoré používateľa zaujímajú. Súlad s talentmi sa tu zámerne NEzobrazuje. */
+/** Step 1: choosing the activities that interest the user. The fit with talents is deliberately NOT shown here. */
 export function Activities({ selected, onToggle, onClear, onBack, onContinue }: Props) {
   const set = new Set(selected);
   const n = selected.length;
 
   return (
     <div className="mx-auto max-w-4xl animate-rise pb-28">
-      <Eyebrow>Krok 1 z 2 · Tvoje záujmy</Eyebrow>
-      <h1 className="mt-3 font-display text-4xl font-medium tracking-tight sm:text-5xl">Čo ťa láka robiť?</h1>
+      <Eyebrow>Step 1 of 2 · Your interests</Eyebrow>
+      <h1 className="mt-3 font-display text-4xl font-medium tracking-tight sm:text-5xl">What attracts you to do?</h1>
       <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-muted">
-        Označ činnosti, ktoré ťa zaujímajú alebo ktoré by si chcel skúsiť – bez ohľadu na to, či ich už vieš. Talent a záujem
-        nie sú to isté, preto sa najprv pýtame na záujem a až potom ho porovnáme s tvojimi talentmi.
+        Mark the activities that interest you or that you would like to try – regardless of whether you can already do them.
+        Talent and interest are not the same thing, so we ask about interest first and only then compare it with your talents.
       </p>
 
       <div className="mt-9 space-y-9">
@@ -53,23 +53,23 @@ export function Activities({ selected, onToggle, onClear, onBack, onContinue }: 
         ))}
       </div>
 
-      {/* Spodná lišta s počtom vybraných */}
+      {/* Bottom bar with the number of selected activities */}
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 backdrop-blur">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Button variant="ghost" onClick={onBack} className="px-3">
-            <ArrowLeft size={18} aria-hidden /> <span className="hidden sm:inline">Moje talenty</span>
+            <ArrowLeft size={18} aria-hidden /> <span className="hidden sm:inline">My talents</span>
           </Button>
           <div className="flex items-center gap-3">
             <span className="text-sm text-muted" aria-live="polite">
-              {n === 0 ? 'Vyber aspoň jednu' : `Vybrané: ${n}`}
+              {n === 0 ? 'Select at least one' : `Selected: ${n}`}
               {n > 0 && (
                 <button onClick={onClear} className="ml-2 font-semibold text-ink underline-offset-4 hover:underline">
-                  zrušiť
+                  clear
                 </button>
               )}
             </span>
             <Button onClick={onContinue} disabled={n === 0}>
-              Zobraziť odporúčania <ArrowRight size={18} aria-hidden />
+              Show recommendations <ArrowRight size={18} aria-hidden />
             </Button>
           </div>
         </div>

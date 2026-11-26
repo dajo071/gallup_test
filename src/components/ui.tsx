@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { DOMAIN_BY_ID } from '../data/domains';
 import type { DomainId } from '../data/types';
 
-/** Malé zdieľané stavebné prvky rozhrania. */
+/** Small shared building blocks of the interface. */
 
 type Variant = 'primary' | 'secondary' | 'ghost';
 
@@ -38,7 +38,7 @@ export function Card({ className = '', children }: { className?: string; childre
   );
 }
 
-const DOMAIN_ICONS = { myslenie: Brain, realizacia: Target, vplyv: Megaphone, vztahy: HeartHandshake };
+const DOMAIN_ICONS = { thinking: Brain, execution: Target, influence: Megaphone, relationships: HeartHandshake };
 
 export function DomainIcon({ domain, size = 18 }: { domain: DomainId; size?: number }) {
   const Icon = DOMAIN_ICONS[domain];
@@ -65,10 +65,10 @@ export function Eyebrow({ children }: { children: ReactNode }) {
 export function Disclaimer({ className = '' }: { className?: string }) {
   return (
     <p className={`text-[13px] leading-relaxed text-muted ${className}`}>
-      <strong className="font-semibold text-ink">Dôležité:</strong> výsledky sú orientačné sebahodnotenie, nie klinická
-      diagnóza ani psychometricky validovaný test. Metodika je pôvodná a jej spoľahlivosť treba ešte overiť pilotným
-      testovaním a psychometrickou analýzou. Aplikácia nie je spojená so spoločnosťou Gallup ani s testom
-      CliftonStrengths.
+      <strong className="font-semibold text-ink">Important:</strong> the results are an indicative self-assessment, not a
+      clinical diagnosis or a psychometrically validated test. The methodology is original and its reliability still has
+      to be verified through pilot testing and psychometric analysis. This app is not affiliated with Gallup or with the
+      CliftonStrengths assessment.
     </p>
   );
 }

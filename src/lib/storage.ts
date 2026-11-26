@@ -3,8 +3,8 @@ import { QUESTION_BY_ID } from '../data/questions';
 import type { Answers } from '../data/types';
 
 /**
- * LOKÁLNE UKLADANIE
- * Všetko zostáva v prehliadači používateľa (localStorage). Nič sa neodosiela na server.
+ * LOCAL STORAGE
+ * Everything stays in the user's browser (localStorage). Nothing is sent to a server.
  */
 
 export type View = 'intro' | 'quiz' | 'results' | 'activities' | 'recommendations';
@@ -14,7 +14,7 @@ export interface AppState {
   view: View;
   name: string;
   answers: Answers;
-  /** Index aktuálnej otázky. */
+  /** Index of the current question. */
   index: number;
   selectedActivities: string[];
   completedAt: string | null;
@@ -34,7 +34,7 @@ export const initialState = (): AppState => ({
 
 const VIEWS: View[] = ['intro', 'quiz', 'results', 'activities', 'recommendations'];
 
-/** Načíta a zvaliduje uložený stav. Poškodené alebo zastarané údaje sa zahodia. */
+/** Loads and validates the saved state. Corrupted or outdated data is discarded. */
 export function loadState(): AppState {
   try {
     const raw = localStorage.getItem(KEY);
@@ -67,7 +67,7 @@ export function saveState(state: AppState): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(state));
   } catch {
-    /* súkromný režim alebo plné úložisko – aplikácia funguje ďalej, len bez ukladania */
+    /* private mode or full storage – the app keeps working, just without saving */
   }
 }
 
@@ -75,6 +75,6 @@ export function clearState(): void {
   try {
     localStorage.removeItem(KEY);
   } catch {
-    /* nič */
+    /* nothing */
   }
 }

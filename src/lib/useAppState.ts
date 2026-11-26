@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { TEST_QUESTIONS } from '../data/questions';
 import { clearState, initialState, loadState, saveState, type AppState } from './storage';
 
-/** Stav aplikácie s automatickým ukladaním do prehliadača. */
+/** App state with automatic saving to the browser. */
 export function useAppState() {
   const [state, setState] = useState<AppState>(() => normalize(loadState()));
 
@@ -22,7 +22,7 @@ export function useAppState() {
   return { state, update, reset };
 }
 
-/** Zabezpečí, že uložený stav je vnútorne konzistentný (napr. po zmene banky otázok). */
+/** Ensures the saved state is internally consistent (e.g. after the question bank changes). */
 function normalize(s: AppState): AppState {
   const total = TEST_QUESTIONS.length;
   const answered = TEST_QUESTIONS.filter((q) => s.answers[q.id]).length;

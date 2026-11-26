@@ -13,15 +13,15 @@ interface Props {
 }
 
 const GAINS = [
-  { icon: Sparkles, title: 'Tvojich TOP 5 talentov', text: 'Päť najvýraznejších talentov v poradí, s podrobným opisom každého z nich.' },
-  { icon: Compass, title: 'Kde ich využiť', text: 'Prepojenie talentov s činnosťami, ktoré ťa zaujímajú, a konkrétne prvé kroky.' },
-  { icon: ListChecks, title: 'Riziká aj rozvoj', text: 'Čo hrozí, keď talent preženieš, a ako ho ďalej rozvíjať.' },
+  { icon: Sparkles, title: 'Your TOP 5 talents', text: 'Your five most prominent talents in order, with a detailed description of each.' },
+  { icon: Compass, title: 'Where to use them', text: 'Your talents matched with the activities that interest you, plus concrete first steps.' },
+  { icon: ListChecks, title: 'Risks and growth', text: 'What can go wrong when you overdo a talent, and how to develop it further.' },
 ];
 
 const STEPS = [
-  'Vyberáš z dvoch alebo štyroch možností tú, ktorá je ti bližšia. Neexistujú správne ani nesprávne odpovede.',
-  'Odpovedaj podľa toho, aký naozaj si – nie aký by si chcel byť alebo čo sa od teba čaká.',
-  'Priebeh sa ukladá automaticky. Test môžeš prerušiť a neskôr pokračovať.',
+  'You choose, from two or four options, the one that is closer to you. There are no right or wrong answers.',
+  'Answer according to who you really are – not who you would like to be or what is expected of you.',
+  'Your progress is saved automatically. You can pause the test and continue later.',
 ];
 
 export function Intro({ name, answered, onName, onStart, onRestart }: Props) {
@@ -32,33 +32,33 @@ export function Intro({ name, answered, onName, onStart, onRestart }: Props) {
   return (
     <div className="animate-rise">
       <section className="mx-auto max-w-3xl pt-6 text-center sm:pt-14">
-        <Eyebrow>Test prirodzených talentov</Eyebrow>
+        <Eyebrow>Natural talent test</Eyebrow>
         <h1 className="mt-4 font-display text-[40px] leading-[1.05] font-medium tracking-tight text-ink sm:text-6xl">
-          Objav, v čom si <em className="text-accent">prirodzene</em> silný.
+          Discover where you are <em className="text-accent">naturally</em> strong.
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-[17px] leading-relaxed text-muted">
-          Každý z nás má jedinečnú kombináciu schopností, spôsobov myslenia a prirodzených preferencií. Niektorí ľudia
-          vynikajú v analýze, iní v komunikácii, organizovaní, tvorivosti alebo budovaní vzťahov.
+          Each of us has a unique combination of abilities, ways of thinking and natural preferences. Some people excel at
+          analysis, others at communication, organizing, creativity or building relationships.
         </p>
         <p className="mx-auto mt-3 max-w-2xl text-[17px] leading-relaxed text-ink">
-          Zisti, ktoré talenty sú tvoje najsilnejšie a ako ich môžeš využiť v práci aj osobnom živote.
+          Find out which talents are your strongest and how you can use them at work and in your personal life.
         </p>
 
         <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm font-semibold text-ink">
           <span className="inline-flex items-center gap-2">
-            <Clock size={16} className="text-accent" aria-hidden /> približne {minutes} minút
+            <Clock size={16} className="text-accent" aria-hidden /> about {minutes} minutes
           </span>
           <span className="inline-flex items-center gap-2">
-            <ListChecks size={16} className="text-accent" aria-hidden /> {total} otázok
+            <ListChecks size={16} className="text-accent" aria-hidden /> {total} questions
           </span>
           <span className="inline-flex items-center gap-2">
-            <Lock size={16} className="text-accent" aria-hidden /> bez registrácie
+            <Lock size={16} className="text-accent" aria-hidden /> no sign-up
           </span>
         </div>
 
         <Card className="mx-auto mt-9 max-w-md p-5 text-left sm:p-6">
           <label htmlFor="name" className="text-sm font-semibold text-ink">
-            Ako ťa máme oslovovať? <span className="font-normal text-faint">(nepovinné)</span>
+            What should we call you? <span className="font-normal text-faint">(optional)</span>
           </label>
           <input
             id="name"
@@ -66,22 +66,22 @@ export function Intro({ name, answered, onName, onStart, onRestart }: Props) {
             value={name}
             maxLength={40}
             autoComplete="off"
-            placeholder="Meno alebo prezývka"
+            placeholder="Name or nickname"
             onChange={(e) => onName(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && onStart()}
             className="mt-2 w-full rounded-xl border border-line bg-paper px-4 py-3 text-base text-ink placeholder:text-faint focus:border-accent focus:outline-none"
           />
           <Button className="mt-4 w-full py-3.5 text-base" onClick={onStart}>
-            {inProgress ? `Pokračovať v teste (${answered}/${total})` : 'Objaviť moje talenty'}
+            {inProgress ? `Continue the test (${answered}/${total})` : 'Discover my talents'}
             <ArrowRight size={18} aria-hidden />
           </Button>
           {inProgress && (
             <button onClick={onRestart} className="mt-3 w-full text-center text-sm font-medium text-muted underline-offset-4 hover:underline">
-              Začať odznova
+              Start over
             </button>
           )}
           <p className="mt-3 text-center text-xs leading-relaxed text-faint">
-            Meno aj odpovede zostávajú len v tvojom prehliadači. Nič sa nikam neodosiela.
+            Your name and answers stay only in your browser. Nothing is sent anywhere.
           </p>
         </Card>
       </section>
@@ -100,7 +100,7 @@ export function Intro({ name, answered, onName, onStart, onRestart }: Props) {
 
       <section className="mt-16 grid gap-10 lg:grid-cols-2">
         <div>
-          <h2 className="font-display text-3xl font-medium tracking-tight">Ako test prebieha</h2>
+          <h2 className="font-display text-3xl font-medium tracking-tight">How the test works</h2>
           <ol className="mt-5 space-y-4">
             {STEPS.map((s, i) => (
               <li key={i} className="flex gap-4">
@@ -114,7 +114,7 @@ export function Intro({ name, answered, onName, onStart, onRestart }: Props) {
         </div>
         <div>
           <h2 className="font-display text-3xl font-medium tracking-tight">
-            {TALENTS.length} talentov v štyroch doménach
+            {TALENTS.length} talents in four domains
           </h2>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2">
             {DOMAINS.map((d) => (

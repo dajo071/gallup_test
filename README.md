@@ -1,38 +1,38 @@
 # Talent Discovery
 
-Interaktívny test na identifikáciu prirodzených talentov a silných stránok. Používateľ odpovie na 70 otázok, získa svojich **TOP 5 talentov** s podrobnou interpretáciou, osobný profil, rebríček všetkých 28 talentov a – po výbere činností, ktoré ho zaujímajú – personalizované odporúčania, kde a ako talenty využiť.
+An interactive test for identifying natural talents and strengths. The user answers 70 questions and gets their **TOP 5 talents** with a detailed interpretation, a personal profile, a ranking of all 28 talents and – after choosing the activities they are interested in – personalized recommendations on where and how to use their talents.
 
-> **Upozornenie.** Ide o pôvodnú metodiku inšpirovanú všeobecným princípom práce so silnými stránkami. **Nie je to psychometricky validovaný test ani klinická diagnostika.** Výsledky sú orientačné sebahodnotenie; spoľahlivosť a validitu treba overiť pilotným testovaním a psychometrickou analýzou (pozri [Obmedzenia](#obmedzenia-a-čo-treba-overiť)). Aplikácia nie je spojená so spoločnosťou Gallup ani s testom CliftonStrengths a nepoužíva jeho otázky, názvy tém, texty ani algoritmy.
+> **Disclaimer.** This is an original methodology inspired by the general principle of working with strengths. **It is not a psychometrically validated test or a clinical diagnostic tool.** The results are an indicative self-assessment; reliability and validity must still be verified through pilot testing and psychometric analysis (see [Limitations](#limitations-and-what-still-needs-validating)). The app is not affiliated with Gallup or the CliftonStrengths assessment and does not use its questions, theme names, texts or algorithms.
 
-## Čo aplikácia vie
+## What the app does
 
-- úvodná obrazovka (čas, počet otázok, priebeh, nepovinné meno/prezývka),
-- test so 70 otázkami troch typov, indikátor priebehu, návrat späť, ovládanie klávesnicou,
-- automatické ukladanie – rozpracovaný test aj výsledky prežijú obnovenie stránky,
-- vyhodnotenie: TOP 5 talentov, talenty na 6.–10. mieste, graf štyroch domén, rebríček všetkých talentov,
-- pri každom talente: charakteristika, opis, prejavy v živote a v práci, uplatnenie, výhody, riziká, rozvoj, konkrétne príklady,
-- osobný profil zložený z reálneho výsledku (poradie TOP 5 + rozloženie domén),
-- výber z 30 činností v 5 kategóriách a ich párovanie s talentmi (miera súladu, uplatnené talenty, zdôvodnenie, pozície, prvé kroky),
-- tlač / export do PDF (rozbalí všetky detaily a pripojí odporúčania),
-- test odznova.
+- intro screen (time, number of questions, how it works, optional name/nickname),
+- a test of 70 questions of three types, progress indicator, back navigation, keyboard control,
+- automatic saving – a test in progress and the results survive a page reload,
+- evaluation: TOP 5 talents, talents ranked 6th–10th, a chart of the four domains, a ranking of all talents,
+- for every talent: characterisation, description, expressions in life and at work, where it applies, advantages, risks, development, concrete examples,
+- a personal profile composed from the real result (order of the TOP 5 + distribution across domains),
+- a choice from 30 activities in 5 categories and their matching with talents (fit score, applied talents, rationale, roles, first steps),
+- print / export to PDF (expands all details and appends the recommendations),
+- retake the test.
 
-Bez registrácie a bez servera: meno aj odpovede zostávajú v `localStorage` prehliadača.
+No sign-up and no server: your name and answers stay in the browser's `localStorage`.
 
-## Technológie
+## Technology
 
-| Vrstva | Voľba |
+| Layer | Choice |
 | --- | --- |
 | UI | React 19 + TypeScript |
 | Build | Vite 8 |
-| Štýly | Tailwind CSS 4 |
-| Ikony, písma | lucide-react, Manrope + Fraunces (pribalené, bez externých požiadaviek) |
-| Testy | Vitest |
+| Styles | Tailwind CSS 4 |
+| Icons, fonts | lucide-react, Manrope + Fraunces (bundled, no external requests) |
+| Tests | Vitest |
 
-Repozitár bol prázdny, preto bol stack zvolený nanovo. Aplikácia je čisto klientska (statické súbory), takže backend ani databáza nie sú potrebné.
+The repository was empty, so the stack was chosen from scratch. The app is purely client-side (static files), so no backend or database is needed.
 
-## Inštalácia a spustenie
+## Installation and running
 
-Vyžaduje Node.js 20 alebo novší.
+Requires Node.js 20 or newer.
 
 ```bash
 npm install
@@ -42,9 +42,9 @@ npm install
 npm run dev
 ```
 
-Aplikácia beží na adrese, ktorú vypíše Vite (štandardne http://localhost:5173).
+The app runs at the address Vite prints (by default http://localhost:5173).
 
-Ďalšie príkazy:
+Other commands:
 
 ```bash
 npm run build
@@ -62,134 +62,133 @@ npm test
 npm run qa
 ```
 
-`npm run build` vytvorí statickú verziu v `dist/` (dá sa nahrať na ľubovoľný hosting), `npm test` spustí 40 automatických testov a `npm run qa` vypíše správu o kvalite metodiky.
+`npm run build` produces a static version in `dist/` (it can be uploaded to any hosting), `npm test` runs the 40 automated tests and `npm run qa` prints a methodology quality report.
 
-## Štruktúra projektu
+## Project structure
 
 ```
 src/
-  data/                     DÁTA (bez logiky)
-    types.ts                  typy dátového modelu
-    domains.ts                4 domény
-    talents/                  28 talentov (súbor na doménu) + index
-    questions.ts              banka 84 otázok + zostavenie testu
-    activities.ts             30 činností a ich väzba na talenty
-  lib/                      LOGIKA (bez UI, testovateľná samostatne)
-    scoring.ts                hodnotiaci algoritmus
-    profile.ts                interpretácia – osobný profil
-    matching.ts               párovanie talentov a činností
-    questionQuality.ts        kontrola kvality otázok
-    storage.ts                lokálne ukladanie a validácia stavu
-    useAppState.ts            stav aplikácie
-  components/               ROZHRANIE
+  data/                     DATA (no logic)
+    types.ts                  data-model types
+    domains.ts                4 domains
+    talents/                  28 talents (one file per domain) + index
+    questions.ts              bank of 84 questions + assembly of the test
+    activities.ts             30 activities and their link to talents
+  lib/                      LOGIC (no UI, testable on its own)
+    scoring.ts                scoring algorithm
+    profile.ts                interpretation – personal profile
+    matching.ts               matching talents and activities
+    questionQuality.ts        question quality checks
+    storage.ts                local storage and state validation
+    useAppState.ts            app state
+  components/               INTERFACE
     Intro, Quiz, Results, TalentCard, DomainChart,
     Activities, Recommendations, ui
-tests/                      testy + modeloví používatelia (personas.ts)
-scripts/qa-report.ts        správa o kvalite metodiky
+tests/                      tests + model users (personas.ts)
+scripts/qa-report.ts        methodology quality report
 ```
 
-## Metodika
+## Methodology
 
-### Talenty
+### Talents
 
-28 talentov, 7 v každej zo štyroch domén:
+28 talents, 7 in each of the four domains:
 
-| Strategické myslenie | Realizácia | Vplyv | Vzťahy |
+| Strategic Thinking | Execution | Influence | Relationships |
 | --- | --- | --- | --- |
-| Analytik | Ťahúň | Formulátor | Vnímavec |
-| Stratég | Organizátor | Obhajca | Tímový hráč |
-| Objaviteľ | Garant | Kormidelník | Sprievodca |
-| Novátor | Detailista | Súťaživec | Zmierovateľ |
-| Syntetik | Štartér | Rozhodný | Prepájač |
-| Vizionár | Vytrvalec | Povzbudzovač | Opora |
-| Posudzovateľ | Improvizátor | Vyjednávač | Dôverník |
+| Analyst | Driver | Articulator | Empath |
+| Strategist | Organizer | Advocate | Team Player |
+| Explorer | Dependable | Helmsman | Guide |
+| Innovator | Precisionist | Competitor | Peacemaker |
+| Synthesizer | Starter | Decider | Connector |
+| Visionary | Persister | Energizer | Supporter |
+| Evaluator | Improviser | Negotiator | Confidant |
 
-### Otázky
+### Questions
 
-Banka má 84 položiek, test používa 70 z nich. Každá možnosť odpovede patrí práve jednému talentu; používateľ túto väzbu nikdy nevidí.
+The bank has 84 items, of which the test uses 70. Every answer option belongs to exactly one talent; the user never sees this link.
 
-| Typ | Počet v teste | Zloženie | Výskyt každého talentu |
+| Type | Count in the test | Composition | Appearances of each talent |
 | --- | --- | --- | --- |
-| Nútená voľba – pár vnútri domény | 28 | dva príbuzné talenty | 2× |
-| Nútená voľba – pár naprieč doménami | 14 | dva talenty z rôznych domén | 1× |
-| Situačná otázka | 14 | jedna možnosť z každej domény | 2× |
-| Otázka o prirodzenej energii | 14 | 2 + 2 talenty z dvoch domén | 2× |
+| Forced choice – pair within a domain | 28 | two related talents | 2× |
+| Forced choice – pair across domains | 14 | two talents from different domains | 1× |
+| Situational question | 14 | one option from every domain | 2× |
+| Natural-energy question | 14 | 2 + 2 talents from two domains | 2× |
 
-Každý talent má teda **presne 7 príležitostí** v troch rôznych formátoch a žiadna dvojica talentov sa nestretne viac než dvakrát. Zvyšných 14 párov je záloha (napr. pre paralelnú formu testu).
+Every talent therefore has **exactly 7 opportunities** in three different formats, and no pair of talents meets more than twice. The remaining 14 pairs are spare items (e.g. for a parallel form of the test).
 
-Páry vnútri domény sú zámerné: bez nich by človek so silnou doménou dostal všetkých sedem jej talentov na rovnakú úroveň a poradie by rozhodovala náhoda.
+The within-domain pairs are deliberate: without them, a person with a strong domain would get all seven of its talents at the same level and the ranking would be decided by chance.
 
-Poradie otázok je pevné a strieda typy aj domény. Formulácie sa vyhýbajú minulému času v prvej osobe, aby neboli rodovo zafarbené, a situácie sú volené tak, aby boli zrozumiteľné študentom aj pracujúcim.
+The order of the questions is fixed and alternates types and domains. Situations are chosen so that they are understandable to students and working people alike.
 
-### Kontrola kvality otázok
+### Question quality checks
 
-`src/lib/questionQuality.ts` automaticky overuje:
+`src/lib/questionQuality.ts` automatically verifies:
 
-- štruktúru (existujúce talenty, jedinečné id, správny počet možností),
-- vyváženosť (rovnaký počet príležitostí aj rovnaké maximum bodov pre každý talent),
-- prekrývanie (ako často sa stretáva tá istá dvojica talentov),
-- príliš podobné formulácie (podobnosť slov medzi všetkými výrokmi a zadaniami),
-- príliš očividné položky (výrok obsahuje koreň názvu meraného talentu),
-- nevyváženú dĺžku možností v jednej otázke.
+- structure (existing talents, unique ids, correct number of options),
+- balance (the same number of opportunities and the same maximum of points for every talent),
+- overlap (how often the same pair of talents meets),
+- overly similar wording (word similarity across all statements and prompts),
+- overly obvious items (a statement contains the root of the measured talent's name),
+- unbalanced option length within a question.
 
-Aktuálny stav: 0 chýb, 0 upozornení. Test `tests/methodology.test.ts` zlyhá, ak sa to zmení.
+Current state: 0 errors, 0 warnings. The test `tests/methodology.test.ts` fails if that changes.
 
-## Hodnotiaci algoritmus
+## Scoring algorithm
 
-Implementácia: `src/lib/scoring.ts`. Je deterministický, nepoužíva náhodu a nezávisí od poradia otázok.
+Implementation: `src/lib/scoring.ts`. It is deterministic, uses no randomness and does not depend on the order of the questions.
 
-**1. Surové body.** Zvolená možnosť pripíše talentu 1 bod (pár) alebo 2 body (voľba zo štyroch – silnejší signál). Nezvolená možnosť nič neodoberá: výber jedného výroku neznamená, že druhý talent chýba. Body sa normalizujú maximom z otázok, ktoré používateľ zodpovedal.
+**1. Raw points.** A chosen option awards its talent 1 point (pair) or 2 points (a choice among four – a stronger signal). An option that is not chosen takes nothing away: choosing one statement does not mean the other talent is missing. Points are normalized by the maximum of the questions the user answered.
 
-**2. Sila talentu so zohľadnením súperov.** Samotný súčet má pri nútenej voľbe slabinu: talent, ktorý náhodou stál len proti slabým talentom, predbehne talent, ktorý opakovane „prehral“ s tými najsilnejšími. Poradie preto určuje model párového porovnávania (Bradley–Terry / Plackett–Luce):
+**2. Talent strength accounting for opponents.** A plain sum has a weakness with forced choice: a talent that happened to face only weak talents overtakes a talent that repeatedly "lost" to the very strongest. The ranking is therefore determined by a paired-comparison model (Bradley–Terry / Plackett–Luce):
 
-- každý talent má silu γ; pravdepodobnosť, že v otázke zvíťazí, je γ delené súčtom γ všetkých možností,
-- sily sa odhadnú iteračne (pevných 400 krokov, štart γ = 1),
-- každý talent má jedno virtuálne porovnanie s priemerným talentom (pol výhry, pol prehry) – rovnaká slabá regularizácia pre všetkých, nie bonus,
-- zobrazená „relatívna sila“ = γ / (γ + 1); 50 % znamená priemer.
+- every talent has a strength γ; the probability that it wins a question is γ divided by the sum of γ of all options,
+- strengths are estimated iteratively (a fixed 400 steps, start γ = 1),
+- every talent gets one virtual comparison with the average talent (half a win, half a loss) – the same weak regularization for everyone, not a bonus,
+- the displayed "relative strength" = γ / (γ + 1); 50% means average.
 
-**3. Poradie.** Podľa sily; pri zhode rozhodujú surové body, potom konzistentnosť (v koľkých typoch otázok sa talent presadil) a napokon pevné poradie v databáze. Ak má talent mimo TOP 5 rovnakú silu ako piaty, aplikácia to používateľovi povie.
+**3. Ranking.** By strength; on a tie raw points decide, then consistency (in how many question types the talent came through) and finally the fixed order in the database. If a talent outside the TOP 5 has the same strength as the fifth, the app tells the user.
 
-**4. Vyhranenosť profilu.** Podľa priemernej sily TOP 5 sa profil označí ako výrazný, mierny alebo vyrovnaný; pri vyrovnanom profile aplikácia upozorní, že poradie treba brať s rezervou. Hranice sú kalibrované simuláciou náhodných odpovedí.
+**4. Distinctness of the profile.** Based on the mean strength of the TOP 5, a profile is labelled strong, mild or balanced; for a balanced profile the app warns that the ranking should be treated with more reserve. The thresholds are calibrated by simulation of random answers.
 
-Skóre sa počíta až po dokončení testu a počas vypĺňania sa nikde nezobrazuje.
+The score is computed only after the test is finished and is never shown while the test is being filled in.
 
-### Párovanie s činnosťami
+### Matching with activities
 
-`src/lib/matching.ts`. Každá činnosť má priradené talenty s váhou 3 (kľúčový), 2 (silný) alebo 1 (podporný).
+`src/lib/matching.ts`. Every activity has talents assigned with a weight of 3 (key), 2 (strong) or 1 (supporting).
 
 ```
-súlad = Σ (váha × sila talentu) / Σ váh      sila: 1 pre TOP 5, 0,5 pre 6.–10. miesto, inak 0
+fit = Σ (weight × talent strength) / Σ weights      strength: 1 for the TOP 5, 0.5 for ranks 6–10, otherwise 0
 ```
 
-Od 55 % ide o silný súlad, od 30 % o čiastočný, pod tým o nízky. Výber činnosti (záujem) sa do súladu nezapočítava – aplikácia zámerne oddeľuje talent, záujem a nadobudnuté schopnosti a nízky súlad neprezentuje ako zákaz.
+From 55% the fit is strong, from 30% partial, below that low. The user's choice of an activity (interest) is not counted into the fit – the app deliberately keeps talent, interest and acquired skills apart and does not present a low fit as a prohibition.
 
-## Výsledky overovania
+## Verification results
 
-| Kontrola | Výsledok |
+| Check | Result |
 | --- | --- |
-| Automatické testy (`npm test`) | 40 / 40 |
-| Kontrola banky otázok | 0 chýb, 0 upozornení |
-| 6 modelových používateľov | u štyroch 5 z 5 očakávaných talentov v TOP 5, u dvoch 4 z 5 (piaty na 6. mieste) |
-| 1 800 simulovaných osôb | priemerne 4,73 z 5 očakávaných talentov v TOP 5 (jednoduchý súčet bodov: 4,56) |
-| 5 000 náhodných vyplnení | každý talent v TOP 5 v 16,6 – 18,8 % prípadov (očakávaných 17,9 %); žiadny profil označený ako výrazný |
-| Prechod aplikáciou v prehliadači | desktop 1280 px aj mobil (iPhone 13): všetky kroky vrátane obnovenia stránky, návratu späť, výberu činností, PDF a testu odznova |
+| Automated tests (`npm test`) | 40 / 40 |
+| Question bank check | 0 errors, 0 warnings |
+| 6 model users | five of six have all 5 expected talents in the TOP 5; one has 4 of 5 (the fifth is ranked 6th) |
+| 1,800 simulated people | on average 4.74 of 5 expected talents in the TOP 5 (plain sum of points: 4.55) |
+| 5,000 random fills | every talent in the TOP 5 in 16.6–18.8% of cases (17.9% expected); no profile labelled strong |
+| Walk-through in a browser | desktop 1280 px and mobile (iPhone 13): all steps incl. page reload, going back, choosing activities, PDF and retaking the test |
 
-Modeloví používatelia (`tests/personas.ts`) slúžia len na kontrolu algoritmu a do aplikácie nevstupujú.
+The model users (`tests/personas.ts`) serve only to check the algorithm and do not enter the app.
 
-## Obmedzenia a čo treba overiť
+## Limitations and what still needs validating
 
-- **Žiadne dáta od reálnych ľudí.** Všetky overenia sú simulácie. Chýba pilotné testovanie, odhad reliability (napr. test–retest), analýza položiek a overenie validity voči vonkajšiemu kritériu.
-- **Hranica medzi 5. a 6. talentom je mäkká.** Pri 70 otázkach a 28 talentoch má každý talent 7 príležitostí; v simulácii sa piaty „skutočný“ talent približne v štvrtine prípadov vymení s niektorým z nasledujúcich. Aplikácia preto zobrazuje aj 6.–10. miesto.
-- **Výsledky sú ipsatívne** – hovoria o poradí talentov u jedného človeka, nie o tom, či je v niečom lepší než iní ľudia. Na porovnávanie ľudí ani na výber zamestnancov sa nehodia.
-- **Väzby otázok na talenty a činností na talenty sú expertný odhad**, nie empiricky zistené vzťahy.
-- **Sebahodnotenie** podlieha sociálnej žiaducnosti a aktuálnej nálade.
-- Texty používajú generické mužské tvary („silný“, „zvládol“).
+- **No data from real people.** All checks are simulations. There is no pilot testing, no reliability estimate (e.g. test–retest), no item analysis and no validation against an external criterion.
+- **The line between the 5th and 6th talent is soft.** With 70 questions and 28 talents every talent has 7 opportunities; in simulation, the fifth "true" talent is swapped with one of the following ones in roughly a quarter of cases. The app therefore also shows ranks 6–10.
+- **The results are ipsative** – they say something about the order of talents within one person, not about whether the person is better at something than other people. They are not suitable for comparing people or for selecting employees.
+- **The links of questions to talents and of activities to talents are expert estimates**, not empirically derived relationships.
+- **Self-assessment** is subject to social desirability and current mood.
 
-## Možnosti rozšírenia
+## Extending
 
-- **Nová otázka:** pridať položku do `src/data/questions.ts`; `npm run qa` ukáže, či zostala banka vyvážená.
-- **Nový talent:** pridať do príslušného súboru v `src/data/talents/` a doplniť otázky tak, aby mal rovnaký počet príležitostí.
-- **Nová činnosť:** pridať do `src/data/activities.ts` s váhami talentov.
-- paralelná forma testu zo záložných položiek, adaptívne dopĺňanie otázok pri tesných výsledkoch,
-- zber anonymizovaných odpovedí (so súhlasom) pre psychometrickú analýzu,
-- ďalšie jazyky, rodovo citlivé texty, zdieľanie výsledku odkazom, tímový prehľad.
+- **New question:** add an item to `src/data/questions.ts`; `npm run qa` shows whether the bank stayed balanced.
+- **New talent:** add it to the matching file in `src/data/talents/` and add questions so that it has the same number of opportunities.
+- **New activity:** add it to `src/data/activities.ts` with talent weights.
+- a parallel test form from the spare items, adaptive extra questions for close results,
+- collecting anonymized answers (with consent) for psychometric analysis,
+- more languages, shareable result links, a team overview.

@@ -13,18 +13,18 @@ interface Props {
 }
 
 const HINT: Record<QuestionType, string> = {
-  pair: 'Vyber výrok, ktorý ťa vystihuje lepšie',
-  situation: 'Vyber reakciu, ktorá je ti najprirodzenejšia',
-  energy: 'Vyber to, čo ti dáva najviac energie',
+  pair: 'Choose the statement that describes you better',
+  situation: 'Choose the reaction that feels most natural to you',
+  energy: 'Choose what gives you the most energy',
 };
 
 const MILESTONES: Record<number, string> = {
-  25: 'Štvrtina je za tebou.',
-  50: 'Si v polovici – ide ti to.',
-  75: 'Posledná štvrtina.',
+  25: 'A quarter is behind you.',
+  50: 'You are halfway there – going well.',
+  75: 'The final quarter.',
 };
 
-/** Oneskorenie automatického prechodu na ďalšiu otázku po výbere (ms). */
+/** Delay of the automatic move to the next question after a choice (ms). */
 const ADVANCE_DELAY = 380;
 
 export function Quiz({ answers, index, onAnswer, onIndex, onFinish }: Props) {
@@ -47,7 +47,7 @@ export function Quiz({ answers, index, onAnswer, onIndex, onFinish }: Props) {
       const wasAnswered = Boolean(answers[q.id]);
       onAnswer(q.id, optionId);
       window.clearTimeout(timer.current);
-      // Automaticky pokračujeme len pri prvej odpovedi – pri oprave nechávame používateľa na mieste.
+      // We advance automatically only on the first answer – when the user corrects one, we leave them where they are.
       if (!wasAnswered && !isLast) timer.current = window.setTimeout(() => onIndex(index + 1), ADVANCE_DELAY);
     },
     [answers, q.id, isLast, index, onAnswer, onIndex],
@@ -61,7 +61,7 @@ export function Quiz({ answers, index, onAnswer, onIndex, onFinish }: Props) {
     [onIndex, total],
   );
 
-  // Klávesnica: 1–4 alebo A–D vyberá, šípky listujú.
+  // Keyboard: 1–4 or A–D selects, arrows page through.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -81,14 +81,14 @@ export function Quiz({ answers, index, onAnswer, onIndex, onFinish }: Props) {
 
   return (
     <div className="mx-auto max-w-3xl">
-      {/* Indikátor priebehu */}
+      {/* Progress indicator */}
       <div className="sticky top-0 z-10 -mx-4 bg-paper/90 px-4 pt-3 pb-4 backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pt-0">
         <div className="flex items-baseline justify-between text-sm">
           <span className="font-bold text-ink">
-            Otázka {index + 1} <span className="font-medium text-faint">z {total}</span>
+            Question {index + 1} <span className="font-medium text-faint">of {total}</span>
           </span>
           <span className="font-semibold text-muted" aria-live="polite">
-            {milestone ?? `${percent} % hotovo`}
+            {milestone ?? `${percent}% done`}
           </span>
         </div>
         <div
@@ -97,13 +97,13 @@ export function Quiz({ answers, index, onAnswer, onIndex, onFinish }: Props) {
           aria-valuemin={0}
           aria-valuemax={total}
           aria-valuenow={answered}
-          aria-label="Priebeh testu"
+          aria-label="Test progress"
         >
           <div className="h-full rounded-full bg-accent transition-[width] duration-500 ease-out" style={{ width: `${percent}%` }} />
         </div>
       </div>
 
-      {/* Otázka – key zabezpečí jemnú animáciu pri každej zmene */}
+      {/* Question – the key triggers a soft animation on every change */}
       <div key={q.id} className="animate-rise pt-6 sm:pt-12">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent">{HINT[q.type]}</p>
         <h2 className="mt-3 font-display text-[26px] leading-snug font-medium tracking-tight text-ink sm:text-[32px]">
@@ -145,33 +145,33 @@ export function Quiz({ answers, index, onAnswer, onIndex, onFinish }: Props) {
         </div>
       </div>
 
-      {/* Navigácia */}
+      {/* Navigation */}
       <div className="mt-8 flex items-center justify-between gap-3">
         <Button variant="ghost" onClick={() => go(index - 1)} disabled={index === 0}>
-          <ArrowLeft size={18} aria-hidden /> Späť
+          <ArrowLeft size={18} aria-hidden /> Back
         </Button>
         {isLast ? (
           <Button onClick={onFinish} disabled={!allAnswered}>
-            Vyhodnotiť test <ArrowRight size={18} aria-hidden />
+            See my results <ArrowRight size={18} aria-hidden />
           </Button>
         ) : (
           <Button variant={selected ? 'primary' : 'secondary'} onClick={() => go(index + 1)} disabled={!selected}>
-            Pokračovať <ArrowRight size={18} aria-hidden />
+            Continue <ArrowRight size={18} aria-hidden />
           </Button>
         )}
       </div>
 
       {isLast && !allAnswered && firstUnanswered >= 0 && firstUnanswered !== index && (
         <p className="mt-4 text-right text-sm text-muted">
-          Ešte chýba {total - answered === 1 ? 'jedna odpoveď' : `${total - answered} odpovedí`}.{' '}
+          {total - answered === 1 ? 'One answer is still missing.' : `${total - answered} answers are still missing.`}{' '}
           <button className="font-semibold text-accent underline-offset-4 hover:underline" onClick={() => go(firstUnanswered)}>
-            Prejsť na prvú nezodpovedanú
+            Go to the first unanswered one
           </button>
         </p>
       )}
 
       <p className="mt-10 hidden text-center text-xs text-faint sm:block">
-        Tip: odpovedať môžeš aj klávesmi {isPair ? 'A / B' : 'A – D'}, listovať šípkami. Priebeh sa ukladá automaticky.
+        Tip: you can also answer with the {isPair ? 'A / B' : 'A – D'} keys and page with the arrow keys. Progress is saved automatically.
       </p>
     </div>
   );

@@ -3,64 +3,64 @@ import { TALENTS } from '../src/data/talents';
 import type { Answers, Question } from '../src/data/types';
 
 /**
- * MODELOVÍ POUŽÍVATELIA
- * Slúžia výlučne na overenie algoritmu – do aplikácie nevstupujú.
- * Každá persona má „vnútornú“ silu preferencie pre vybrané talenty. Ostatné
- * talenty dostanú malý pseudonáhodný šum (0–1, pevný seed), aby sa persona pri
- * otázkach mimo svojho profilu správala ako reálny človek so slabými preferenciami
- * a nie mechanicky (napr. vždy prvá možnosť). V každej otázke zvolí možnosť
- * s najvyššou preferenciou.
+ * MODEL USERS
+ * They serve exclusively to verify the algorithm – they do not enter the app.
+ * Every persona has an "inner" preference strength for selected talents. The other
+ * talents get a small pseudo-random noise (0–1, fixed seed), so that on questions
+ * outside its profile the persona behaves like a real person with weak preferences
+ * rather than mechanically (e.g. always the first option). In every question it picks
+ * the option with the highest preference.
  */
 
 export interface Persona {
   id: string;
   label: string;
   prefs: Record<string, number>;
-  /** Talenty, ktoré musia skončiť v TOP 5. */
+  /** Talents that should end up in the TOP 5. */
   expectedTop5: string[];
 }
 
 export const PERSONAS: Persona[] = [
   {
-    id: 'analyticky',
-    label: 'Výrazne analytický a strategický človek',
-    prefs: { analytik: 10, strateg: 9, posudzovatel: 8, syntetik: 7, objavitel: 6, vizionar: 3, detailista: 2 },
-    expectedTop5: ['analytik', 'strateg', 'posudzovatel', 'syntetik', 'objavitel'],
+    id: 'analytical',
+    label: 'Strongly analytical and strategic person',
+    prefs: { analyst: 10, strategist: 9, evaluator: 8, synthesizer: 7, explorer: 6, visionary: 3, precisionist: 2 },
+    expectedTop5: ['analyst', 'strategist', 'evaluator', 'synthesizer', 'explorer'],
   },
   {
-    id: 'komunikativny',
-    label: 'Komunikatívny a spoločenský človek',
-    prefs: { prepajac: 10, formulator: 9, povzbudzovac: 8, obhajca: 7, timovy: 6, kormidelnik: 3, starter: 2 },
-    expectedTop5: ['prepajac', 'formulator', 'povzbudzovac', 'obhajca', 'timovy'],
+    id: 'communicative',
+    label: 'Communicative and sociable person',
+    prefs: { connector: 10, articulator: 9, energizer: 8, advocate: 7, teamplayer: 6, helmsman: 3, starter: 2 },
+    expectedTop5: ['connector', 'articulator', 'energizer', 'advocate', 'teamplayer'],
   },
   {
-    id: 'organizacny',
-    label: 'Organizačný a výkonnostne orientovaný človek',
-    prefs: { organizator: 10, tahun: 9, garant: 8, detailista: 7, vytrvalec: 6, sutazivec: 3, strateg: 2 },
-    expectedTop5: ['organizator', 'tahun', 'garant', 'detailista', 'vytrvalec'],
+    id: 'organized',
+    label: 'Organized and performance-oriented person',
+    prefs: { organizer: 10, driver: 9, dependable: 8, precisionist: 7, persister: 6, competitor: 3, strategist: 2 },
+    expectedTop5: ['organizer', 'driver', 'dependable', 'precisionist', 'persister'],
   },
   {
-    id: 'empaticky',
-    label: 'Empatický človek orientovaný na spoluprácu',
-    prefs: { vnimavec: 10, opora: 9, timovy: 8, zmierovatel: 7, sprievodca: 6, dovernik: 3, garant: 2 },
-    expectedTop5: ['vnimavec', 'opora', 'timovy', 'zmierovatel', 'sprievodca'],
+    id: 'empathic',
+    label: 'Empathic, cooperation-oriented person',
+    prefs: { empath: 10, supporter: 9, teamplayer: 8, peacemaker: 7, guide: 6, confidant: 3, dependable: 2 },
+    expectedTop5: ['empath', 'supporter', 'teamplayer', 'peacemaker', 'guide'],
   },
   {
-    id: 'kreativny',
-    label: 'Kreatívny a inovatívny človek',
-    prefs: { novator: 10, vizionar: 9, starter: 8, objavitel: 7, improvizator: 6, syntetik: 3, formulator: 2 },
-    expectedTop5: ['novator', 'vizionar', 'starter', 'objavitel', 'improvizator'],
+    id: 'creative',
+    label: 'Creative and innovative person',
+    prefs: { innovator: 10, visionary: 9, starter: 8, explorer: 7, improviser: 6, synthesizer: 3, articulator: 2 },
+    expectedTop5: ['innovator', 'visionary', 'starter', 'explorer', 'improviser'],
   },
   {
-    id: 'lidersky',
-    label: 'Rozhodný líder naprieč doménami',
-    prefs: { kormidelnik: 10, rozhodny: 9, strateg: 8, tahun: 7, sprievodca: 6, obhajca: 3, organizator: 2 },
-    expectedTop5: ['kormidelnik', 'rozhodny', 'strateg', 'tahun', 'sprievodca'],
+    id: 'leader',
+    label: 'Decisive leader across domains',
+    prefs: { helmsman: 10, decider: 9, strategist: 8, driver: 7, guide: 6, advocate: 3, organizer: 2 },
+    expectedTop5: ['helmsman', 'decider', 'strategist', 'driver', 'guide'],
   },
 ];
 
 export function answerAs(persona: Persona, questions: Question[] = TEST_QUESTIONS, noiseSeed = 1): Answers {
-  // šum pre talenty mimo profilu – pevný pre danú personu a seed, nezávislý od poradia otázok
+  // noise for talents outside the profile – fixed for a given persona and seed, independent of question order
   const noise = rng(persona.id.split('').reduce((s, ch) => s * 31 + ch.charCodeAt(0), 7) + noiseSeed * 7919);
   const weak = new Map(TALENTS.map((t) => [t.id, noise()]));
   const pref = (talent: string) => persona.prefs[talent] ?? weak.get(talent) ?? 0;
@@ -73,7 +73,7 @@ export function answerAs(persona: Persona, questions: Question[] = TEST_QUESTION
   return answers;
 }
 
-/** Malý deterministický generátor (mulberry32) – simulácia náhodných odpovedí pre QA. */
+/** Small deterministic generator (mulberry32) – simulation of random answers for QA. */
 export function rng(seed: number): () => number {
   let a = seed >>> 0;
   return () => {

@@ -5,7 +5,7 @@ import { TALENT_BY_ID } from '../data/talents';
 import type { TalentScore } from '../lib/scoring';
 import { Card, DomainBadge } from './ui';
 
-const FORMATS_LABEL = ['', 'v 1 z 3 typov otázok', 'v 2 z 3 typov otázok', 'vo všetkých 3 typoch otázok'];
+const FORMATS_LABEL = ['', 'in 1 of 3 question types', 'in 2 of 3 question types', 'in all 3 question types'];
 
 function Section({ icon, title, items }: { icon: ReactNode; title: string; items: string[] }) {
   return (
@@ -38,7 +38,7 @@ export function TalentCard({ score, defaultOpen = false }: { score: TalentScore;
         <div
           className="flex size-12 shrink-0 items-center justify-center rounded-2xl font-display text-2xl font-semibold sm:size-14 sm:text-[28px]"
           style={{ background: d.tint, color: d.color }}
-          aria-label={`${score.rank}. miesto`}
+          aria-label={`Rank ${score.rank}`}
         >
           {score.rank}
         </div>
@@ -58,7 +58,7 @@ export function TalentCard({ score, defaultOpen = false }: { score: TalentScore;
             </span>
           </div>
           <p className="mt-1.5 text-xs text-faint">
-            Relatívna sila · zvolené v {score.chosen} z {score.opportunities} otázok, {FORMATS_LABEL[score.formats]}
+            Relative strength · chosen in {score.chosen} of {score.opportunities} questions, {FORMATS_LABEL[score.formats]}
           </p>
         </div>
       </div>
@@ -70,7 +70,7 @@ export function TalentCard({ score, defaultOpen = false }: { score: TalentScore;
         aria-controls={panelId}
         className="no-print flex w-full items-center justify-between border-t border-line px-5 py-3.5 text-sm font-semibold text-ink transition-colors hover:bg-paper sm:px-7"
       >
-        {open ? 'Skryť detail' : 'Zobraziť detail talentu'}
+        {open ? 'Hide details' : 'Show talent details'}
         <ChevronDown size={18} className={`transition-transform duration-300 ${open ? 'rotate-180' : ''}`} aria-hidden />
       </button>
 
@@ -78,15 +78,15 @@ export function TalentCard({ score, defaultOpen = false }: { score: TalentScore;
         <div className="animate-fade space-y-7 p-5 sm:p-7">
           <p className="text-[16px] leading-[1.75] text-ink/90">{t.description}</p>
           <div className="grid gap-7 md:grid-cols-2">
-            <Section icon={<Home size={16} style={{ color: d.color }} />} title="V každodennom živote" items={t.daily} />
-            <Section icon={<Briefcase size={16} style={{ color: d.color }} />} title="V práci a pri štúdiu" items={t.work} />
-            <Section icon={<Compass size={16} style={{ color: d.color }} />} title="Kde sa uplatníš" items={t.activities} />
-            <Section icon={<Zap size={16} style={{ color: d.color }} />} title="Kedy je tvojou výhodou" items={t.advantages} />
-            <Section icon={<AlertTriangle size={16} className="text-[#b45309]" />} title="Riziká, keď to preženieš" items={t.risks} />
-            <Section icon={<Sprout size={16} style={{ color: d.color }} />} title="Ako talent rozvíjať" items={t.develop} />
+            <Section icon={<Home size={16} style={{ color: d.color }} />} title="In everyday life" items={t.daily} />
+            <Section icon={<Briefcase size={16} style={{ color: d.color }} />} title="At work and in study" items={t.work} />
+            <Section icon={<Compass size={16} style={{ color: d.color }} />} title="Where you will thrive" items={t.activities} />
+            <Section icon={<Zap size={16} style={{ color: d.color }} />} title="When it is your advantage" items={t.advantages} />
+            <Section icon={<AlertTriangle size={16} className="text-[#b45309]" />} title="Risks when you overdo it" items={t.risks} />
+            <Section icon={<Sprout size={16} style={{ color: d.color }} />} title="How to develop the talent" items={t.develop} />
           </div>
           <div className="rounded-2xl p-5" style={{ background: d.tint }}>
-            <Section icon={<Lightbulb size={16} style={{ color: d.color }} />} title="Vyskúšaj hneď" items={t.examples} />
+            <Section icon={<Lightbulb size={16} style={{ color: d.color }} />} title="Try it right away" items={t.examples} />
           </div>
         </div>
       </div>
